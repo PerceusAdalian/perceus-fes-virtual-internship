@@ -62,7 +62,6 @@ const settings = {
   ],
 };
 
-// Same layout settings as the real carousel, but inert.
 const skeletonSettings = {
   ...settings,
   infinite: false,
@@ -71,7 +70,6 @@ const skeletonSettings = {
   draggable: false,
 };
 
-// A plain function (not a component) so Slider receives the cards as direct children.
 const renderSkeletons = (count) =>
   Array.from({ length: count }, (_, i) => (
     <div key={i}>
