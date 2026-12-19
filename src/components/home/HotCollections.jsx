@@ -1,9 +1,126 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import AuthorImage from "../../images/author_thumbnail.jpg";
-import nftImage from "../../images/nftImage.jpg";
+import Axios from "axios";
+import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
+import Skeleton from "../UI/Skeleton";
+
+const fetchData = async () => {
+  try {
+    const response = await Axios.get(
+      "https://us-central1-nft-cloud-functions.cloudfunctions.net/hotCollections"
+    );
+    return response.data;
+  } catch (error) {
+    console.error("Error fetching hot collections:", error);
+    return [];
+  }
+};
+
+const Arrow = ({ direction, onClick }) => (
+  <button
+    type="button"
+    aria-label={direction === "left" ? "Previous collections" : "Next collections"}
+    onClick={onClick}
+    style={{
+      position: "absolute",
+      top: "50%",
+      transform: "translateY(-50%)",
+      [direction]: -16,
+      zIndex: 2,
+      width: 40,
+      height: 40,
+      borderRadius: "50%",
+      border: "none",
+      background: "#fff",
+      boxShadow: "0 2px 10px rgba(0,0,0,0.25)",
+      cursor: "pointer",
+      display: "flex",
+      alignItems: "center",
+      justifyContent: "center",
+    }}
+  >
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#222" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points={direction === "left" ? "15 18 9 12 15 6" : "9 18 15 12 9 6"} />
+    </svg>
+  </button>
+);
+
+const settings = {
+  dots: false,
+  infinite: true,
+  speed: 500,
+  slidesToShow: 4,
+  slidesToScroll: 1,
+  prevArrow: <Arrow direction="left" />,
+  nextArrow: <Arrow direction="right" />,
+  responsive: [
+    { breakpoint: 1024, settings: { slidesToShow: 3 } },
+    { breakpoint: 600, settings: { slidesToShow: 2 } },
+    { breakpoint: 480, settings: { slidesToShow: 1 } },
+  ],
+};
+
+// Same layout settings as the real carousel, but inert.
+const skeletonSettings = {
+  ...settings,
+  infinite: false,
+  arrows: false,
+  swipe: false,
+  draggable: false,
+};
+
+// A plain function (not a component) so Slider receives the cards as direct children.
+const renderSkeletons = (count) =>
+  Array.from({ length: count }, (_, i) => (
+    <div key={i}>
+      <div style={{ padding: "0 8px" }}>
+        <div className="nft_coll">
+          <div className="nft_wrap">
+            <Skeleton width="100%" height="200px" borderRadius="8px" />
+          </div>
+          <div
+            className="nft_coll_pp"
+            style={{ position: "relative", transform: "translateY(-35%)" }}
+          >
+            <Skeleton width="50px" height="50px" borderRadius="50%" />
+          </div>
+          <div
+            className="nft_coll_info"
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 8,
+              transform: "translateY(-20%)",
+              marginBottom: "-16px",
+            }}
+          >
+            <Skeleton width="60%" height="20px" borderRadius="4px" />
+            <Skeleton width="40%" height="16px" borderRadius="4px" />
+          </div>
+        </div>
+      </div>
+    </div>
+  ));
 
 const HotCollections = () => {
+  const [collections, setCollections] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const getCollections = async () => {
+      try {
+        const data = await fetchData();
+        setCollections(data);
+      } finally {
+        setLoading(false);
+      }
+    };
+    getCollections();
+  }, []);
+
   return (
     <section id="section-collections" className="no-bottom">
       <div className="container">
@@ -14,29 +131,50 @@ const HotCollections = () => {
               <div className="small-border bg-color-2"></div>
             </div>
           </div>
-          {new Array(4).fill(0).map((_, index) => (
-            <div className="col-lg-3 col-md-6 col-sm-6 col-xs-12" key={index}>
-              <div className="nft_coll">
-                <div className="nft_wrap">
-                  <Link to="/item-details">
-                    <img src={nftImage} className="lazy img-fluid" alt="" />
-                  </Link>
-                </div>
-                <div className="nft_coll_pp">
-                  <Link to="/author">
-                    <img className="lazy pp-coll" src={AuthorImage} alt="" />
-                  </Link>
-                  <i className="fa fa-check"></i>
-                </div>
-                <div className="nft_coll_info">
-                  <Link to="/explore">
-                    <h4>Pinky Ocean</h4>
-                  </Link>
-                  <span>ERC-192</span>
-                </div>
-              </div>
-            </div>
-          ))}
+        </div>
+
+        <div style={{ position: "relative", marginTop: 16 }}>
+          {loading ? (
+            <Slider {...skeletonSettings}>{renderSkeletons(4)}</Slider>
+          ) : (
+            collections.length > 0 && (
+              <Slider {...settings}>
+                {collections.map((collection, index) => (
+                  <div key={collection.id ?? index}>
+                    <div style={{ padding: "0 8px" }}>
+                      <div className="nft_coll">
+                        <div className="nft_wrap">
+                          <Link to="/item-details">
+                            <img src={collection.nftImage} className="lazy img-fluid" alt="" />
+                          </Link>
+                        </div>
+                        <div
+                          className="nft_coll_pp"
+                          style={{ position: "relative", transform: "translateY(-35%)" }}
+                        >
+                          <Link to="/author">
+                            <img className="lazy pp-coll" src={collection.authorImage} alt="" />
+                          </Link>
+                          <i className="fa fa-check"></i>
+                        </div>
+                        <div
+                          className="nft_coll_info"
+                          style={{ textAlign: "center", transform: "translateY(-20%)", marginBottom: "-16px" }}
+                        >
+                          <Link to="/item-details">
+                            <h4>{collection.title}</h4>
+                          </Link>
+                          <Link to="/item-details">
+                            <span>ERC-{collection.code}</span>
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </Slider>
+            )
+          )}
         </div>
       </div>
     </section>
