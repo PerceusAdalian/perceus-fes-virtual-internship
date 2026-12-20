@@ -1,13 +1,99 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import EthImage from "../images/ethereum.svg";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import AuthorImage from "../images/author_thumbnail.jpg";
 import nftImage from "../images/nftImage.jpg";
+import { fetchNFTById } from "../api/nfts";
 
 const ItemDetails = () => {
+  const { nftId } = useParams();
+  const location = useLocation();
+  const routeItem = location.state?.item;
+  const [item, setItem] = useState(null);
+  const [loading, setLoading] = useState(Boolean(nftId));
+  const [error, setError] = useState("");
+
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, []);
+
+    if (!nftId) {
+      setItem({
+        nftId: "194",
+        title: "Rainbow Style",
+        nftImage,
+        authorImage: AuthorImage,
+        price: 1.85,
+        likes: 74,
+        authorId: null,
+        expiryDate: null,
+      });
+      setLoading(false);
+      return undefined;
+    }
+
+    let active = true;
+    const loadItem = async () => {
+      const stateItemMatches = String(routeItem?.nftId) === String(nftId);
+      const hasFullDetails =
+        stateItemMatches &&
+        routeItem.price != null &&
+        routeItem.likes != null;
+
+      if (hasFullDetails) {
+        setItem(routeItem);
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setError("");
+      try {
+        const apiItem = await fetchNFTById(nftId);
+        if (active) {
+          setItem(
+            apiItem
+              ? { ...(stateItemMatches ? routeItem : {}), ...apiItem }
+              : stateItemMatches
+                ? routeItem
+                : null
+          );
+        }
+      } catch (loadError) {
+        console.error("Error fetching NFT details:", loadError);
+        if (active) {
+          setError("Unable to load this NFT.");
+          setItem(stateItemMatches ? routeItem : null);
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadItem();
+    return () => {
+      active = false;
+    };
+  }, [nftId, routeItem]);
+
+  if (loading) {
+    return <main className="container mt90">Loading NFT details...</main>;
+  }
+
+  if (!item) {
+    return (
+      <main className="container mt90" role="alert">
+        {error || "NFT not found."}
+      </main>
+    );
+  }
+
+  const authorPath = item.authorId ? `/author/${item.authorId}` : "/author";
+  const expiresAt =
+    item.expiryDate == null
+      ? "No expiration"
+      : new Date(Number(item.expiryDate)).toLocaleString();
 
   return (
     <div id="wrapper">
@@ -18,59 +104,52 @@ const ItemDetails = () => {
             <div className="row">
               <div className="col-md-6 text-center">
                 <img
-                  src={nftImage}
+                  src={item.nftImage || nftImage}
                   className="img-fluid img-rounded mb-sm-30 nft-image"
-                  alt=""
+                  alt={item.title}
                 />
               </div>
               <div className="col-md-6">
                 <div className="item_info">
-                  <h2>Rainbow Style #194</h2>
-
+                  <h2>{item.title}</h2>
                   <div className="item_info_counts">
-                    <div className="item_info_views">
-                      <i className="fa fa-eye"></i>
-                      100
-                    </div>
                     <div className="item_info_like">
-                      <i className="fa fa-heart"></i>
-                      74
+                      <i className="fa fa-heart" aria-hidden="true"></i>
+                      {item.likes ?? "N/A"}
                     </div>
                   </div>
-                  <p>
-                    doloremque laudantium, totam rem aperiam, eaque ipsa quae ab
-                    illo inventore veritatis et quasi architecto beatae vitae
-                    dicta sunt explicabo.
-                  </p>
-                  <div className="d-flex flex-row">
-                    <div className="mr40">
-                      <h6>Owner</h6>
-                      <div className="item_author">
-                        <div className="author_list_pp">
-                          <Link to="/author">
-                            <img className="lazy" src={AuthorImage} alt="" />
-                            <i className="fa fa-check"></i>
-                          </Link>
-                        </div>
-                        <div className="author_list_info">
-                          <Link to="/author">Monica Lucas</Link>
-                        </div>
-                      </div>
-                    </div>
-                    <div></div>
-                  </div>
+                  <p>NFT #{item.nftId}</p>
+                  {item.code != null && <p>Collection code: ERC-{item.code}</p>}
                   <div className="de_tab tab_simple">
                     <div className="de_tab_content">
                       <h6>Creator</h6>
                       <div className="item_author">
                         <div className="author_list_pp">
-                          <Link to="/author">
-                            <img className="lazy" src={AuthorImage} alt="" />
+                          <Link
+                            to={authorPath}
+                            state={{ authorImage: item.authorImage }}
+                          >
+                            <img
+                              className="lazy"
+                              src={item.authorImage || AuthorImage}
+                              alt={
+                                item.authorId
+                                  ? `Creator ${item.authorId}`
+                                  : "Creator"
+                              }
+                            />
                             <i className="fa fa-check"></i>
                           </Link>
                         </div>
                         <div className="author_list_info">
-                          <Link to="/author">Monica Lucas</Link>
+                          <Link
+                            to={authorPath}
+                            state={{ authorImage: item.authorImage }}
+                          >
+                            {item.authorId
+                              ? `Creator ${item.authorId}`
+                              : "Monica Lucas"}
+                          </Link>
                         </div>
                       </div>
                     </div>
@@ -78,8 +157,13 @@ const ItemDetails = () => {
                     <h6>Price</h6>
                     <div className="nft-item-price">
                       <img src={EthImage} alt="" />
-                      <span>1.85</span>
+                      <span>
+                        {item.price != null ? `${item.price} ETH` : "Not listed"}
+                      </span>
                     </div>
+                    <div className="spacer-20"></div>
+                    <h6>Expiration</h6>
+                    <span>{expiresAt}</span>
                   </div>
                 </div>
               </div>
