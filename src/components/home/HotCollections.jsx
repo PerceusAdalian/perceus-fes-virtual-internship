@@ -142,7 +142,10 @@ const HotCollections = () => {
                     <div style={{ padding: "0 8px" }}>
                       <div className="nft_coll">
                         <div className="nft_wrap">
-                          <Link to="/item-details">
+                          <Link
+                            to={`/item-details/${collection.nftId}`}
+                            state={{ item: collection }}
+                          >
                             <img src={collection.nftImage} className="lazy img-fluid" alt="" />
                           </Link>
                         </div>
@@ -150,7 +153,10 @@ const HotCollections = () => {
                           className="nft_coll_pp"
                           style={{ position: "relative", transform: "translateY(-35%)" }}
                         >
-                          <Link to="/author">
+                          <Link
+                            to={`/author/${collection.authorId}`}
+                            state={{ authorImage: collection.authorImage }}
+                          >
                             <img className="lazy pp-coll" src={collection.authorImage} alt="" />
                           </Link>
                           <i className="fa fa-check"></i>
@@ -159,10 +165,16 @@ const HotCollections = () => {
                           className="nft_coll_info"
                           style={{ textAlign: "center", transform: "translateY(-20%)", marginBottom: "-16px" }}
                         >
-                          <Link to="/item-details">
+                          <Link
+                            to={`/item-details/${collection.nftId}`}
+                            state={{ item: collection }}
+                          >
                             <h4>{collection.title}</h4>
                           </Link>
-                          <Link to="/item-details">
+                          <Link
+                            to={`/item-details/${collection.nftId}`}
+                            state={{ item: collection }}
+                          >
                             <span>ERC-{collection.code}</span>
                           </Link>
                         </div>
