@@ -90,6 +90,12 @@ const ItemDetails = () => {
   }
 
   const authorPath = item.authorId ? `/author/${item.authorId}` : "/author";
+  const authorName =
+    item.authorName || (item.authorId ? "Creator" : "Monica Lucas");
+  const authorState = {
+    authorImage: item.authorImage,
+    authorName: item.authorName,
+  };
   const expiresAt =
     item.expiryDate == null
       ? "No expiration"
@@ -127,16 +133,12 @@ const ItemDetails = () => {
                         <div className="author_list_pp">
                           <Link
                             to={authorPath}
-                            state={{ authorImage: item.authorImage }}
+                            state={authorState}
                           >
                             <img
                               className="lazy"
                               src={item.authorImage || AuthorImage}
-                              alt={
-                                item.authorId
-                                  ? `Creator ${item.authorId}`
-                                  : "Creator"
-                              }
+                              alt={authorName}
                             />
                             <i className="fa fa-check"></i>
                           </Link>
@@ -144,12 +146,15 @@ const ItemDetails = () => {
                         <div className="author_list_info">
                           <Link
                             to={authorPath}
-                            state={{ authorImage: item.authorImage }}
+                            state={authorState}
                           >
-                            {item.authorId
-                              ? `Creator ${item.authorId}`
-                              : "Monica Lucas"}
+                            {authorName}
                           </Link>
+                          {item.authorId != null && (
+                            <span className="profile_username">
+                              Author ID: {item.authorId}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </div>

@@ -73,22 +73,23 @@ const TopSellers = () => {
                 const authorPath = seller.authorId
                   ? `/author/${seller.authorId}`
                   : "/author";
+                const authorName = seller.authorName || "Creator";
+                const authorState = {
+                  authorImage: seller.authorImage,
+                  authorName: seller.authorName,
+                };
 
                 return (
                   <li key={seller.id ?? index}>
                     <div className="author_list_pp">
                       <Link
                         to={authorPath}
-                        state={{ authorImage: seller.authorImage }}
+                        state={authorState}
                       >
                         <img
                           className="lazy pp-author"
                           src={seller.authorImage || AuthorImage}
-                          alt={
-                            seller.authorName
-                              ? `${seller.authorName}'s profile`
-                              : ""
-                          }
+                          alt={`${authorName}'s profile`}
                         />
                         <i className="fa fa-check"></i>
                       </Link>
@@ -96,10 +97,15 @@ const TopSellers = () => {
                     <div className="author_list_info">
                       <Link
                         to={authorPath}
-                        state={{ authorImage: seller.authorImage }}
+                        state={authorState}
                       >
-                        {seller.authorName}
+                        {authorName}
                       </Link>
+                      {seller.authorId != null && (
+                        <span className="profile_username">
+                          Author ID: {seller.authorId}
+                        </span>
+                      )}
                       <span>{seller.price} ETH</span>
                     </div>
                   </li>

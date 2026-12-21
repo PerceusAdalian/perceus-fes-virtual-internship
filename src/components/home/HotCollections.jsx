@@ -1,17 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import Axios from "axios";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Skeleton from "../UI/Skeleton";
+import { fetchHotCollections } from "../../api/nfts";
 
 const fetchData = async () => {
   try {
-    const response = await Axios.get(
-      "https://us-central1-nft-cloud-functions.cloudfunctions.net/hotCollections"
-    );
-    return response.data;
+    return await fetchHotCollections();
   } catch (error) {
     console.error("Error fetching hot collections:", error);
     return [];
@@ -137,51 +134,84 @@ const HotCollections = () => {
           ) : (
             collections.length > 0 && (
               <Slider {...settings}>
-                {collections.map((collection, index) => (
-                  <div key={collection.id ?? index}>
-                    <div style={{ padding: "0 8px" }}>
-                      <div className="nft_coll">
-                        <div className="nft_wrap">
-                          <Link
-                            to={`/item-details/${collection.nftId}`}
-                            state={{ item: collection }}
+                {collections.map((collection, index) => {
+                  const authorPath = collection.authorId
+                    ? `/author/${collection.authorId}`
+                    : "/author";
+                  const authorName = collection.authorName || "Creator";
+                  const authorState = {
+                    authorImage: collection.authorImage,
+                    authorName: collection.authorName,
+                  };
+
+                  return (
+                    <div key={collection.id ?? index}>
+                      <div style={{ padding: "0 8px" }}>
+                        <div className="nft_coll">
+                          <div className="nft_wrap">
+                            <Link
+                              to={`/item-details/${collection.nftId}`}
+                              state={{ item: collection }}
+                            >
+                              <img
+                                src={collection.nftImage}
+                                className="lazy img-fluid"
+                                alt=""
+                              />
+                            </Link>
+                          </div>
+                          <div
+                            className="nft_coll_pp"
+                            style={{
+                              position: "relative",
+                              transform: "translateY(-35%)",
+                            }}
                           >
-                            <img src={collection.nftImage} className="lazy img-fluid" alt="" />
-                          </Link>
-                        </div>
-                        <div
-                          className="nft_coll_pp"
-                          style={{ position: "relative", transform: "translateY(-35%)" }}
-                        >
-                          <Link
-                            to={`/author/${collection.authorId}`}
-                            state={{ authorImage: collection.authorImage }}
+                            <Link to={authorPath} state={authorState}>
+                              <img
+                                className="lazy pp-coll"
+                                src={collection.authorImage}
+                                alt={authorName}
+                              />
+                            </Link>
+                            <i className="fa fa-check"></i>
+                          </div>
+                          <div
+                            className="nft_coll_info"
+                            style={{
+                              textAlign: "center",
+                              transform: "translateY(-20%)",
+                              marginBottom: "-16px",
+                            }}
                           >
-                            <img className="lazy pp-coll" src={collection.authorImage} alt="" />
-                          </Link>
-                          <i className="fa fa-check"></i>
-                        </div>
-                        <div
-                          className="nft_coll_info"
-                          style={{ textAlign: "center", transform: "translateY(-20%)", marginBottom: "-16px" }}
-                        >
-                          <Link
-                            to={`/item-details/${collection.nftId}`}
-                            state={{ item: collection }}
-                          >
-                            <h4>{collection.title}</h4>
-                          </Link>
-                          <Link
-                            to={`/item-details/${collection.nftId}`}
-                            state={{ item: collection }}
-                          >
-                            <span>ERC-{collection.code}</span>
-                          </Link>
+                            <Link
+                              to={`/item-details/${collection.nftId}`}
+                              state={{ item: collection }}
+                            >
+                              <h4>{collection.title}</h4>
+                            </Link>
+                            <Link
+                              to={`/item-details/${collection.nftId}`}
+                              state={{ item: collection }}
+                            >
+                              <span>ERC-{collection.code}</span>
+                            </Link>
+                            <div>
+                              <Link to={authorPath} state={authorState}>
+                                By {authorName}
+                              </Link>
+                            </div>
+                            {collection.authorId != null && (
+                              <span className="profile_username">
+                                Author ID: {collection.authorId}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </Slider>
             )
           )}
