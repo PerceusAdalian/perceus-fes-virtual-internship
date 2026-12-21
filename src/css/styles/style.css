@@ -16655,7 +16655,7 @@ img {
   height: 1em;
   position: relative;
   overflow: hidden;
-  background-color: #dddbdd;
+  background-color: #d8d8d8;
 }
 
 .skeleton-box::after {
@@ -16668,12 +16668,13 @@ img {
   background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0,
-    rgba(255, 255, 255, 0.2) 20%,
-    rgba(255, 255, 255, 0.5) 60%,
+    rgba(255, 255, 255, 0.28) 35%,
+    rgba(255, 255, 255, 0.82) 50%,
+    rgba(255, 255, 255, 0.28) 65%,
     rgba(255, 255, 255, 0)
   );
-  -webkit-animation: shimmer 2s infinite;
-  animation: shimmer 2s infinite;
+  -webkit-animation: shimmer 1.6s infinite;
+  animation: shimmer 1.6s infinite;
   content: "";
 }
 @-webkit-keyframes shimmer {

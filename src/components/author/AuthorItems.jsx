@@ -12,6 +12,7 @@ const AuthorItems = ({ items }) => {
       authorImage: AuthorImage,
       nftImage,
       title: "Pinky Ocean",
+      authorName: "Monica Lucas",
       price: 2.52,
       likes: 97,
     }));
@@ -27,6 +28,11 @@ const AuthorItems = ({ items }) => {
             const authorPath = item.authorId
               ? `/author/${item.authorId}`
               : "/author";
+            const authorName = item.authorName || "Creator";
+            const authorState = {
+              authorImage: item.authorImage,
+              authorName: item.authorName,
+            };
 
             return (
               <div
@@ -37,12 +43,17 @@ const AuthorItems = ({ items }) => {
                   <div className="author_list_pp">
                     <Link
                       to={authorPath}
-                      state={{ authorImage: item.authorImage }}
+                      state={authorState}
+                      title={
+                        item.authorId != null
+                          ? `${authorName} (Author ID: ${item.authorId})`
+                          : authorName
+                      }
                     >
                       <img
                         className="lazy"
                         src={item.authorImage || AuthorImage}
-                        alt={item.authorId ? `Creator ${item.authorId}` : ""}
+                        alt={authorName}
                       />
                       <i className="fa fa-check"></i>
                     </Link>
@@ -86,6 +97,17 @@ const AuthorItems = ({ items }) => {
                     </Link>
                     <div className="nft__item_price">
                       {item.price != null ? `${item.price} ETH` : "Not listed"}
+                    </div>
+                    <div className="nft__item_author">
+                      By{" "}
+                      <Link to={authorPath} state={authorState}>
+                        {authorName}
+                      </Link>
+                      {item.authorId != null && (
+                        <span className="profile_username">
+                          Author ID: {item.authorId}
+                        </span>
+                      )}
                     </div>
                     <div className="nft__item_like">
                       <i className="fa fa-heart"></i>

@@ -3,12 +3,13 @@ import AuthorBanner from "../images/author_banner.jpg";
 import AuthorItems from "../components/author/AuthorItems";
 import { Link, useLocation, useParams } from "react-router-dom";
 import AuthorImage from "../images/author_thumbnail.jpg";
-import { fetchNFTsByAuthor } from "../api/nfts";
+import { fetchCreatorById, fetchNFTsByAuthor } from "../api/nfts";
 
 const Author = () => {
   const { authorId } = useParams();
   const location = useLocation();
   const [items, setItems] = useState([]);
+  const [creator, setCreator] = useState(location.state ?? null);
   const [loading, setLoading] = useState(Boolean(authorId));
   const [error, setError] = useState("");
 
@@ -22,9 +23,15 @@ const Author = () => {
       setLoading(true);
       setError("");
       try {
-        const authorItems = await fetchNFTsByAuthor(authorId);
+        const [authorItems, authorDetails] = await Promise.all([
+          fetchNFTsByAuthor(authorId),
+          fetchCreatorById(authorId),
+        ]);
         if (active) {
           setItems(authorItems);
+          setCreator(
+            authorDetails || authorItems[0] || location.state || null
+          );
         }
       } catch (loadError) {
         console.error("Error fetching creator NFTs:", loadError);
@@ -42,10 +49,13 @@ const Author = () => {
     return () => {
       active = false;
     };
-  }, [authorId]);
+  }, [authorId, location.state]);
 
   const authorImage =
     items[0]?.authorImage || location.state?.authorImage || AuthorImage;
+  const authorName = authorId
+    ? creator?.authorName || items[0]?.authorName || "Creator"
+    : "Monica Lucas";
 
   return (
     <div id="wrapper">
@@ -69,13 +79,13 @@ const Author = () => {
                     <div className="profile_avatar">
                       <img
                         src={authorImage}
-                        alt={authorId ? `Creator ${authorId}` : "Monica Lucas"}
+                        alt={authorName}
                       />
 
                       <i className="fa fa-check"></i>
                       <div className="profile_name">
                         <h4>
-                          {authorId ? `Creator ${authorId}` : "Monica Lucas"}
+                          {authorName}
                           {authorId ? (
                             <span className="profile_username">
                               Author ID: {authorId}

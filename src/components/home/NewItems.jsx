@@ -193,7 +193,14 @@ const NewItems = () => {
               <Slider {...settings}>
                 {items.map((item) => {
                   const itemPath = `/item-details/${item.nftId}`;
-                  const authorPath = `/author/${item.authorId}`;
+                  const authorPath = item.authorId
+                    ? `/author/${item.authorId}`
+                    : "/author";
+                  const authorName = item.authorName || "Creator";
+                  const authorState = {
+                    authorImage: item.authorImage,
+                    authorName: item.authorName,
+                  };
 
                   return (
                     <div key={item.id}>
@@ -202,15 +209,19 @@ const NewItems = () => {
                           <div className="author_list_pp">
                             <Link
                               to={authorPath}
-                              state={{ authorImage: item.authorImage }}
+                              state={authorState}
                               data-bs-toggle="tooltip"
                               data-bs-placement="top"
-                              title={`Creator: ${item.authorId}`}
+                              title={
+                                item.authorId != null
+                                  ? `${authorName} (Author ID: ${item.authorId})`
+                                  : authorName
+                              }
                             >
                               <img
                                 className="lazy"
                                 src={item.authorImage}
-                                alt={`Creator ${item.authorId}`}
+                                alt={authorName}
                               />
                               <i className="fa fa-check"></i>
                             </Link>
@@ -257,6 +268,17 @@ const NewItems = () => {
                             </Link>
                             <div className="nft__item_price">
                               {item.price} ETH
+                            </div>
+                            <div className="nft__item_author">
+                              By{" "}
+                              <Link to={authorPath} state={authorState}>
+                                {authorName}
+                              </Link>
+                              {item.authorId != null && (
+                                <span className="profile_username">
+                                  Author ID: {item.authorId}
+                                </span>
+                              )}
                             </div>
                             <div className="nft__item_like">
                               <i className="fa fa-heart" aria-hidden="true"></i>
