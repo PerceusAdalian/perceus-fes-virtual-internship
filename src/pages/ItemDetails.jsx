@@ -3,8 +3,8 @@ import EthImage from "../images/ethereum.svg";
 import { Link, useLocation, useParams } from "react-router-dom";
 import AuthorImage from "../images/author_thumbnail.jpg";
 import nftImage from "../images/nftImage.jpg";
-import { fetchNFTById } from "../api/nfts";
 import Axios from "axios";
+import Skeleton from "../components/UI/Skeleton";
 
 const ItemDetails = () => {
   const { nftId } = useParams();
@@ -13,10 +13,6 @@ const ItemDetails = () => {
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(Boolean(nftId));
   const [error, setError] = useState("");
-  const [owner, setOwner] = useState(null);
-  const [ownerLoading, setOwnerLoading] = useState(false);
-  const [ownerError, setOwnerError] = useState("");
-  const ownerId = item?.ownerId ?? item?.authorId;
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -29,7 +25,7 @@ const ItemDetails = () => {
         authorImage: AuthorImage,
         price: 1.85,
         likes: 74,
-        authorId: null,
+        creatorId: null,
         expiryDate: null,
       });
       setLoading(false);
@@ -39,35 +35,33 @@ const ItemDetails = () => {
     let active = true;
     const loadItem = async () => {
       const stateItemMatches = String(routeItem?.nftId) === String(nftId);
-      const hasFullDetails =
-        stateItemMatches &&
-        routeItem.price != null &&
-        routeItem.likes != null;
-
-      if (hasFullDetails) {
-        setItem(routeItem);
-        setLoading(false);
-        return;
-      }
-
       setLoading(true);
       setError("");
+      setItem(null);
       try {
-        const apiItem = await fetchNFTById(nftId);
+        const response = await Axios.get(
+          "https://us-central1-nft-cloud-functions.cloudfunctions.net/itemDetails",
+          { params: { nftId } }
+        );
+        const apiItem = response.data;
+        if (
+          !apiItem ||
+          typeof apiItem !== "object" ||
+          Array.isArray(apiItem) ||
+          apiItem.nftId == null
+        ) {
+          throw new Error("The item details API returned no item data.");
+        }
+
         if (active) {
           setItem(
-            apiItem
-              ? { ...(stateItemMatches ? routeItem : {}), ...apiItem }
-              : stateItemMatches
-                ? routeItem
-                : null
+            { ...(stateItemMatches ? routeItem : {}), ...apiItem }
           );
         }
       } catch (loadError) {
         console.error("Error fetching NFT details:", loadError);
         if (active) {
           setError("Unable to load this NFT.");
-          setItem(stateItemMatches ? routeItem : null);
         }
       } finally {
         if (active) {
@@ -82,53 +76,70 @@ const ItemDetails = () => {
     };
   }, [nftId, routeItem]);
 
-  useEffect(() => {
-    if (ownerId == null) {
-      setOwner(null);
-      setOwnerLoading(false);
-      setOwnerError("");
-      return undefined;
-    }
-
-    let active = true;
-    const loadOwner = async () => {
-      setOwnerLoading(true);
-      setOwnerError("");
-      try {
-        const response = await Axios.get(
-          "https://us-central1-nft-cloud-functions.cloudfunctions.net/authors",
-          { params: { author: ownerId } }
-        );
-        const ownerData = Array.isArray(response.data)
-          ? response.data[0]
-          : response.data;
-        if (!ownerData || typeof ownerData !== "object") {
-          throw new Error("The author API returned no owner data.");
-        }
-        if (active) {
-          setOwner(ownerData);
-        }
-      } catch (loadError) {
-        console.error("Error fetching NFT owner:", loadError);
-        if (active) {
-          setOwnerError("Unable to load owner information.");
-          setOwner(null);
-        }
-      } finally {
-        if (active) {
-          setOwnerLoading(false);
-        }
-      }
-    };
-
-    loadOwner();
-    return () => {
-      active = false;
-    };
-  }, [ownerId, item?.nftId]);
-
   if (loading) {
-    return <main className="container mt90">Loading NFT details...</main>;
+    return (
+      <main className="container mt90" aria-label="Loading NFT details">
+        <div className="row">
+          <div className="col-md-6 text-center">
+            <Skeleton
+              width="100%"
+              height={440}
+              borderRadius="8px"
+              style={{ maxWidth: 520 }}
+            />
+          </div>
+          <div className="col-md-6">
+            <Skeleton width="70%" height={34} />
+            <Skeleton
+              width={100}
+              height={18}
+              style={{ marginTop: 16 }}
+            />
+            <Skeleton
+              width="90%"
+              height={16}
+              style={{ marginTop: 24 }}
+            />
+            <Skeleton
+              width="80%"
+              height={16}
+              style={{ marginTop: 8 }}
+            />
+            {[0, 1].map((profile) => (
+              <div
+                key={profile}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 16,
+                  marginTop: 32,
+                }}
+              >
+                <Skeleton width={50} height={50} borderRadius="50%" />
+                <div>
+                  <Skeleton width={120} height={18} />
+                  <Skeleton
+                    width={100}
+                    height={14}
+                    style={{ marginTop: 8 }}
+                  />
+                </div>
+              </div>
+            ))}
+            <Skeleton
+              width={140}
+              height={20}
+              style={{ marginTop: 32 }}
+            />
+            <Skeleton
+              width={120}
+              height={18}
+              style={{ marginTop: 24 }}
+            />
+          </div>
+        </div>
+      </main>
+    );
   }
 
   if (!item) {
@@ -139,20 +150,24 @@ const ItemDetails = () => {
     );
   }
 
-  const authorPath = item.authorId ? `/author/${item.authorId}` : "/author";
-  const authorName =
-    item.authorName || (item.authorId ? "Creator" : "Monica Lucas");
-  const authorState = {
-    authorImage: item.authorImage,
-    authorName: item.authorName,
+  const creatorId = item.creatorId ?? item.authorId;
+  const creatorPath = creatorId != null ? `/author/${creatorId}` : "/author";
+  const creatorName =
+    item.creatorName ||
+    item.authorName ||
+    (creatorId != null ? "Creator" : "Monica Lucas");
+  const creatorImage =
+    item.creatorImage || item.authorImage || AuthorImage;
+  const creatorState = {
+    authorImage: creatorImage,
+    authorName: creatorName,
   };
-  const ownerPath = owner?.authorId
-    ? `/author/${owner.authorId}`
-    : `/author/${ownerId}`;
-  const ownerName = owner?.authorName || item.ownerName || "Owner";
+  const ownerId = item.ownerId;
+  const ownerPath = ownerId != null ? `/author/${ownerId}` : "/author";
+  const ownerName = item.ownerName || "Owner";
   const ownerState = {
-    authorImage: owner?.authorImage || item.ownerImage,
-    authorName: owner?.authorName || item.ownerName,
+    authorImage: item.ownerImage || AuthorImage,
+    authorName: ownerName,
   };
   const expiresAt =
     item.expiryDate == null
@@ -177,50 +192,45 @@ const ItemDetails = () => {
                 <div className="item_info">
                   <h2>{item.title}</h2>
                   <div className="item_info_counts">
+                    <div className="item_info_views">
+                      <i className="fa fa-eye" aria-hidden="true"></i>
+                      {item.views ?? "N/A"}
+                    </div>
                     <div className="item_info_like">
                       <i className="fa fa-heart" aria-hidden="true"></i>
                       {item.likes ?? "N/A"}
                     </div>
                   </div>
-                  <p>NFT #{item.nftId}</p>
-                  {item.code != null && <p>Collection code: ERC-{item.code}</p>}
+                  {item.description && <p>{item.description}</p>}
                   <div className="de_tab tab_simple">
                     <div className="de_tab_content">
                       {ownerId != null && (
                         <>
                           <h6>Owner</h6>
-                          {ownerLoading ? (
-                            <p>Loading owner information...</p>
-                          ) : ownerError ? (
-                            <p role="alert">{ownerError}</p>
-                          ) : (
-                            <div className="item_author">
-                              <div className="author_list_pp">
-                                <Link
-                                  to={ownerPath}
-                                  state={ownerState}
-                                  title={`${ownerName} (Owner ID: ${
-                                    owner?.authorId ?? ownerId
-                                  })`}
-                                >
-                                  <img
-                                    className="lazy"
-                                    src={owner?.authorImage || item.ownerImage || AuthorImage}
-                                    alt={ownerName}
-                                  />
-                                  <i className="fa fa-check"></i>
-                                </Link>
-                              </div>
-                              <div className="author_list_info">
-                                <Link to={ownerPath} state={ownerState}>
-                                  {ownerName}
-                                </Link>
-                                <span className="profile_username">
-                                  Owner ID: {owner?.authorId ?? ownerId}
-                                </span>
-                              </div>
+                          <div className="item_author">
+                            <div className="author_list_pp">
+                              <Link
+                                to={ownerPath}
+                                state={ownerState}
+                                title={`${ownerName} (Owner ID: ${ownerId})`}
+                              >
+                                <img
+                                  className="lazy"
+                                  src={item.ownerImage || AuthorImage}
+                                  alt={ownerName}
+                                />
+                                <i className="fa fa-check"></i>
+                              </Link>
                             </div>
-                          )}
+                            <div className="author_list_info">
+                              <Link to={ownerPath} state={ownerState}>
+                                {ownerName}
+                              </Link>
+                              <span className="profile_username">
+                                Owner ID: {ownerId}
+                              </span>
+                            </div>
+                          </div>
                           <div className="spacer-20"></div>
                         </>
                       )}
@@ -228,27 +238,27 @@ const ItemDetails = () => {
                       <div className="item_author">
                         <div className="author_list_pp">
                           <Link
-                            to={authorPath}
-                            state={authorState}
+                            to={creatorPath}
+                            state={creatorState}
                           >
                             <img
                               className="lazy"
-                              src={item.authorImage || AuthorImage}
-                              alt={authorName}
+                              src={creatorImage}
+                              alt={creatorName}
                             />
                             <i className="fa fa-check"></i>
                           </Link>
                         </div>
                         <div className="author_list_info">
                           <Link
-                            to={authorPath}
-                            state={authorState}
+                            to={creatorPath}
+                            state={creatorState}
                           >
-                            {authorName}
+                            {creatorName}
                           </Link>
-                          {item.authorId != null && (
+                          {creatorId != null && (
                             <span className="profile_username">
-                              Author ID: {item.authorId}
+                              Creator ID: {creatorId}
                             </span>
                           )}
                         </div>
@@ -262,9 +272,6 @@ const ItemDetails = () => {
                         {item.price != null ? `${item.price} ETH` : "Not listed"}
                       </span>
                     </div>
-                    <div className="spacer-20"></div>
-                    <h6>Expiration</h6>
-                    <span>{expiresAt}</span>
                   </div>
                 </div>
               </div>
