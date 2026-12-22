@@ -41,6 +41,7 @@ const TopSellers = () => {
     return (
       <section id="section-popular" className="pb-5">
         <div className="container">
+        <div className="aos" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="250">
           <div className="row">
             <div className="col-lg-12">
               <div className="text-center">
@@ -53,6 +54,7 @@ const TopSellers = () => {
             </div>
           </div>
         </div>
+        </div>
       </section>
     );
   }
@@ -60,13 +62,17 @@ const TopSellers = () => {
   return (
     <section id="section-popular" className="pb-5">
       <div className="container">
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="text-center">
-              <h2>Top Sellers</h2>
-              <div className="small-border bg-color-2"></div>
+        <div className="aos" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="250">
+          <div className="row">
+            <div className="col-lg-12">
+              <div className="text-center">
+                <h2>Top Sellers</h2>
+                <div className="small-border bg-color-2"></div>
+              </div>
             </div>
           </div>
+        </div>
+        <div className="aos" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="250">
           <div className="col-md-12">
             <ol className="author_list">
               {sellers.map((seller, index) => {
