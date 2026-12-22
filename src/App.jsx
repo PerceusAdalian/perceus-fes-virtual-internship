@@ -8,7 +8,7 @@ import Footer from "./components/Footer";
 
 function App() {
   return (
-    <Router>
+    <Router basename="/perceus-fes-virtual-internship">
       <Nav />
       <Routes>
         <Route path="/" element={<Home />} />
