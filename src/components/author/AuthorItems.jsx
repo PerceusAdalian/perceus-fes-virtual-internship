@@ -2,9 +2,45 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import AuthorImage from "../../images/author_thumbnail.jpg";
 import nftImage from "../../images/nftImage.jpg";
+import Skeleton from "../UI/Skeleton";
 
-const AuthorItems = ({ items }) => {
+const AuthorItems = ({ items, loading = false }) => {
   const navigate = useNavigate();
+
+  if (loading) {
+    return (
+      <div className="de_tab_content">
+        <div className="tab-1">
+          <div className="row" aria-label="Loading NFTs">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div
+                className="col-lg-3 col-md-6 col-sm-6 col-xs-12"
+                key={index}
+              >
+                <div className="nft__item">
+                  <Skeleton width="100%" height={240} borderRadius="8px" />
+                  <div className="nft__item_info">
+                    <Skeleton width="70%" height={20} />
+                    <Skeleton
+                      width="35%"
+                      height={16}
+                      style={{ marginTop: 12 }}
+                    />
+                    <Skeleton
+                      width="60%"
+                      height={16}
+                      style={{ marginTop: 12 }}
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const authorItems =
     items ||
     new Array(8).fill(null).map((_, index) => ({
