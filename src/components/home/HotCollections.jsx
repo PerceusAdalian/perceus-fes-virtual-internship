@@ -119,16 +119,20 @@ const HotCollections = () => {
   return (
     <section id="section-collections" className="no-bottom">
       <div className="container">
-        <div className="row">
-          <div className="col-lg-12">
-            <div className="text-center">
-              <h2>Hot Collections</h2>
-              <div className="small-border bg-color-2"></div>
+        <div className="aos" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="250">
+          <div className="row">
+            <div className="col-lg-12">
+              <div className="text-center">
+                <h2>Hot Collections</h2>
+                <div className="small-border bg-color-2"></div>
+              </div>
             </div>
           </div>
         </div>
 
-        <div style={{ position: "relative", marginTop: 16 }}>
+        <div className="row">
+          <div className="aos" data-aos="fade-up" data-aos-duration="1000" data-aos-delay="500">
+              <div style={{ position: "relative", marginTop: 16 }}>
           {loading ? (
             <Slider {...skeletonSettings}>{renderSkeletons(4)}</Slider>
           ) : (
@@ -216,6 +220,9 @@ const HotCollections = () => {
             )
           )}
         </div>
+          </div>
+        </div>
+        
       </div>
     </section>
   );
