@@ -169,11 +169,7 @@ const ItemDetails = () => {
     authorImage: item.ownerImage || AuthorImage,
     authorName: ownerName,
   };
-  const expiresAt =
-    item.expiryDate == null
-      ? "No expiration"
-      : new Date(Number(item.expiryDate)).toLocaleString();
-
+  
   return (
     <div id="wrapper">
       <div className="no-bottom no-top" id="content">
