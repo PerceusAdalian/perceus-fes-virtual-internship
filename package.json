@@ -10,7 +10,6 @@
     "aos": "^3.0.0-beta.6",
     "axios": "^1.23.0",
     "firebase": "^9.8.4",
-    "node": "^27.0.0-alpha.0.4.0",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "react-icons": "^4.3.1",
