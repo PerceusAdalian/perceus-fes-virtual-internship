@@ -89,16 +89,18 @@ const ExploreItems = ({
   return (
     <>
       <div className="col-md-12">
-        <select
-          id="filter-items"
-          value={filter}
-          onChange={(event) => onFilterChange(event.target.value)}
-        >
-          <option value="">Default</option>
-          <option value="price_low_to_high">Price, Low to High</option>
-          <option value="price_high_to_low">Price, High to Low</option>
-          <option value="likes_high_to_low">Most liked</option>
-        </select>
+        <div className="aos" data-aos="fade-right" data-aos-duration="450" data-aos-delay="50">
+          <select
+            id="filter-items"
+            value={filter}
+            onChange={(event) => onFilterChange(event.target.value)}
+          >
+            <option value="">Default</option>
+            <option value="price_low_to_high">Price, Low to High</option>
+            <option value="price_high_to_low">Price, High to Low</option>
+            <option value="likes_high_to_low">Most liked</option>
+          </select>
+        </div>
       </div>
       {items.slice(0, visibleCount).map((item, index) => {
         const itemPath = item.nftId
@@ -116,8 +118,11 @@ const ExploreItems = ({
         return (
           <div
             key={item.id ?? item.nftId ?? index}
-            className="d-item col-lg-3 col-md-6 col-sm-6 col-xs-12"
+            className="d-item col-lg-3 col-md-6 col-sm-6 col-xs-12 aos"
             style={cardColumnStyle}
+            data-aos="fade-up"
+            data-aos-duration="450"
+            data-aos-delay={50 + index * 100}
           >
             <div className="nft__item" style={cardStyle}>
               <div className="author_list_pp">
