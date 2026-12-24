@@ -18,17 +18,17 @@ const Landing = () => {
             <div className="col-md-6">
               <div className="spacer-single"></div>
               <h6>
-                <div className="aos" data-aos="fade-up" aos-duration="450" data-aos-delay="50">
+                <div className="aos" data-aos="fade-up" data-aos-duration="450" data-aos-delay="50">
                   <span className="text-uppercase id-color-2">
                     Ultraverse Market
                   </span>
                 </div>
               </h6>
               <div className="spacer-10"></div>
-              <div className="aos" data-aos="fade-up" aos-duration="450" data-aos-delay="100">
+              <div className="aos" data-aos="fade-up" data-aos-duration="450" data-aos-delay="100">
                 <h1>Create, sell or collect digital items.</h1>
               </div>
-              <div className="aos" data-aos="fade-up" aos-duration="450" data-aos-delay="150">
+              <div className="aos" data-aos="fade-up" data-aos-duration="450" data-aos-delay="150">
                 <p className="lead">
                   Unit of data stored on a digital ledger, called a blockchain,
                   that certifies a digital asset to be unique and therefore not
@@ -36,7 +36,7 @@ const Landing = () => {
                 </p>
               </div>
               <div className="spacer-10"></div>
-              <div className="aos" data-aos="fade-up" aos-duration="450" data-aos-delay="200">
+              <div className="aos" data-aos="fade-up" data-aos-duration="450" data-aos-delay="200">
                 <Link className="btn-main lead" to="/explore">
                   Explore
                 </Link>
@@ -44,7 +44,7 @@ const Landing = () => {
               <div className="mb-sm-30"></div>
             </div>
             <div className="col-md-6 xs-hide">
-              <div className="aos" data-aos="fade-in" aos-duration="1000" data-aos-delay="200">
+              <div className="aos" data-aos="fade-in" data-aos-duration="1000" data-aos-delay="200">
                 <img src={NFT} className="lazy img-fluid" alt="" />
               </div>
             </div>
