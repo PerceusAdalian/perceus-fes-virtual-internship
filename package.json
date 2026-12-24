@@ -1,6 +1,7 @@
 {
   "name": "nft-marketplace",
   "version": "0.1.0",
+  "homepage": "https://perceusadalian.github.io/perceus-fes-virtual-internship",
   "private": true,
   "dependencies": {
     "@testing-library/jest-dom": "^5.16.2",
@@ -9,6 +10,7 @@
     "aos": "^3.0.0-beta.6",
     "axios": "^1.23.0",
     "firebase": "^9.8.4",
+    "node": "^27.0.0-alpha.0.4.0",
     "react": "^17.0.2",
     "react-dom": "^17.0.2",
     "react-icons": "^4.3.1",
@@ -40,9 +42,5 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  },
-  "devDependencies": {
-    "eslint": "^8.32.0",
-    "eslint-config-react-app": "^7.0.1"
   }
 }
